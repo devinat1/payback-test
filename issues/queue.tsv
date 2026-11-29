@@ -1,0 +1,8 @@
+issue_url	repo	spdx	pinned_commit_sha	title
+https://github.com/zizmorcore/zizmor/issues/2181	zizmorcore/zizmor	MIT	ba9d040f6d5491fbf34e61bb6360633506645d6b	Feature: Flag `benc-uk/workflow-dispatch` as superfluous action (use `gh workflow run` instead)
+https://github.com/erkamyaman/rust-anything/issues/1061	erkamyaman/rust-anything	MIT OR Apache-2.0	d7ce3b8c4c85eb6ac860b93f9e9cdea7c80f5e19	test: record --pin-clock has no Python test
+https://github.com/pallets/markupsafe/issues/523	pallets/markupsafe	BSD-3-Clause	4e111271b1494995708a9e878a10829b5e10c7ba	`bench.py`'s output is sub-par
+https://github.com/PyCalendar/icalendar/issues/2146	PyCalendar/icalendar	BSD-2-Clause	bc4a5f5b55ef7cc5bbac4dca3a79c5a1aa21f6ff	Doc: Remove quotes and backticks around RFC objects
+https://github.com/EpicGames/lore/issues/118	EpicGames/lore	MIT	6cbba5a4ab875586ebeb40d036a081c767653f78	docs: how-to for ignoring files (`.loreignore`) and view filters
+https://github.com/ljharb/qs/issues/241	ljharb/qs	BSD-3-Clause	c78b9b41a9cb91662e99972365a94c7c36ebbf36	Parse results in multiple objects with the same key instead of one.
+https://github.com/oauth2-proxy/oauth2-proxy/issues/3155	oauth2-proxy/oauth2-proxy	MIT	39ec0e19bae0c94c843a68bb1e99ae3166d0d4ed	[Bug]: Cookie expiration should not be reset on session refresh
