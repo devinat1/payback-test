@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeSubmitPrompt": [
+      {
+        "command": "sh .cursor/payback-hook.sh prompt"
+      }
+    ],
+    "stop": [
+      {
+        "command": "sh .cursor/payback-hook.sh stop"
+      }
+    ]
+  }
+}
