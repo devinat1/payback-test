@@ -1,1 +1,1 @@
-{"install": "sh .cursor/install-payback.sh"}
+{"install": "sh .cursor/install-payback.sh && sh .cursor/install-selltraces.sh"}
