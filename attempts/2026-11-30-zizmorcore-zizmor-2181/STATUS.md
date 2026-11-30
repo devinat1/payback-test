@@ -1,3 +1,3 @@
-# in-progress
+# done-pass
 
-Prepared 2026-11-30.
+Implemented superfluous-actions coverage for `benc-uk/workflow-dispatch`. Integration test for `superfluous-actions` passes locally.

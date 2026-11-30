@@ -18,6 +18,11 @@ jobs:
       - name: update comment
         uses: peter-evans/create-or-update-comment@e8674b075228eee787fea43ef493e45ece1004c9 # v5.0.0
 
+      - name: trigger workflow
+        uses: benc-uk/workflow-dispatch@31e2b3319479a63f0ab15bf800eff9e913504e26 # v1.3.2
+        with:
+          workflow: other.yaml
+
       # the ignore comment works on `name:` because every superfluous-actions finding
       # has a hidden span for the entire step.
       - name: test ignore # zizmor: ignore[superfluous-actions]

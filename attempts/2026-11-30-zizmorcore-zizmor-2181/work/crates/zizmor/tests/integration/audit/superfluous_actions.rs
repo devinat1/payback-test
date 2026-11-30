@@ -28,7 +28,17 @@ fn test_superfluous_actions() -> anyhow::Result<()> {
        |
        = note: audit confidence → Low
 
-    3 findings (1 ignored): 2 informational, 0 low, 0 medium, 0 high
+    info[superfluous-actions]: action functionality is already included by the runner
+      --> @@INPUT@@:22:15
+       |
+    21 |       - name: trigger workflow
+       |         ---------------------- this step
+    22 |         uses: benc-uk/workflow-dispatch@31e2b3319479a63f0ab15bf800eff9e913504e26 # v1.3.2
+       |               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^ use `gh workflow run` in a script step
+       |
+       = note: audit confidence → High
+
+    4 findings (1 ignored): 3 informational, 0 low, 0 medium, 0 high
     ");
 
     Ok(())
