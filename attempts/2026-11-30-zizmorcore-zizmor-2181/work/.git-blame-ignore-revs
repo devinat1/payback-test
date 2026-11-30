@@ -1,0 +1,2 @@
+# chore(deps): drop serde_yaml rename, use yaml_serde directly
+331917af1e4f7c6aed23ddd41477c2042d8a857d
