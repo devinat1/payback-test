@@ -99,6 +99,8 @@ Use this starting point for Unreal Engine project files:
 
 Add rules for any project plugins or other files your project needs. When you review the submission in the editor, check that required files are included and generated files are excluded.
 
+For how ignore rules interact with `lore status --scan` and scan performance on large trees, see [Speed up `lore status --scan` and `lore stage --scan`](../how-to/write-view-filters-and-ignore-files.md#speed-up-lore-status---scan-and-lore-stage---scan) in Write view filters and ignore files.
+
 From the project folder, record the initial project files with the Lore CLI:
 
 ```bash

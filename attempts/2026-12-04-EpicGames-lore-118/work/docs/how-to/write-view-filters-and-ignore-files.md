@@ -101,6 +101,14 @@ Start a rule with `/` unless you mean every file or directory of that name.
 
 A re-inclusion that starts with a wildcard, such as `!/*/Config/`, makes Lore look inside every directory the wildcard matches, here each top-level directory. A name re-inclusion, such as `!Config/` or `!**/Config/`, is accepted but doesn't reach into an excluded directory.
 
+### Speed up `lore status --scan` and `lore stage --scan`
+
+`lore status --scan` and `lore stage --scan` walk the working tree to refresh dirty flags before they report or stage. Without an ignore file, that walk visits every path on disk, including generated folders a game engine or build never commits. On a large Unreal Engine project, a full-tree scan can take tens of seconds while a scan over only tracked-relevant roots takes about a second, with the same tracked and untracked results for paths your ignore rules cover.
+
+Put the exclusions in one `.loreignore` at the repository root (see [Getting started with Lore for Unreal Editor](../tutorials/getting-started-with-lore-for-unreal-editor.md) for a starting pattern). Lore skips subtrees an ignore rule excludes, so editor integrations and scripts that call `lore status --scan` or `lore stage --scan` on `.` inherit the speedup without each caller maintaining its own path list.
+
+To audit the whole tree while keeping day-to-day scans fast, pass explicit roots instead of `.`, for example `Content`, `Config`, `Source`, `Plugins`, and the `.uproject` file. Lore does not offer a `--no-ignore` flag on scan commands today.
+
 ### Ignore build outputs by name
 
 With this `.loreignore`:
