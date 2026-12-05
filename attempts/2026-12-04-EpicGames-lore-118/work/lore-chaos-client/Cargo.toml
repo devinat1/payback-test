@@ -1,0 +1,37 @@
+[package]
+name = "lore-chaos-client"
+edition = "2024"
+version.workspace = true
+publish = false
+
+[dependencies]
+anyhow = { workspace = true }
+serde = { workspace = true, features = ["std"] }
+serde_json = { workspace = true }
+clap = { workspace = true }
+parking_lot = { workspace = true }
+rand = { workspace = true }
+rand_distr = "0.5.1"
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+lore = { workspace = true }
+
+[[bin]]
+name = "lore_chaos_client"
+path = "src/main.rs"
+# The binary holds no unit tests; the library it drives does.
+test = false
+
+[lib]
+name = "lore_chaos_client"
+path = "src/lib.rs"
+test = false
+
+[features]
+test-util = []
+
+[dev-dependencies]
+lore-chaos-client = { path = ".", features = ["test-util"] }
+
+[lints]
+workspace = true
