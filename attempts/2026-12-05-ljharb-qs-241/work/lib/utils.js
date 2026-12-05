@@ -220,6 +220,22 @@ var merge = function merge(target, source, options) {
                 var targetItem = target[i];
                 if (targetItem && typeof targetItem === 'object' && item && typeof item === 'object') {
                     target[i] = merge(targetItem, item, options);
+                } else if (item && typeof item === 'object') {
+                    // `parent[][nested]=…` builds nested objects at source index 0; if the target
+                    // array already has primitives at that index (e.g. `parent[]=cold`), merge into
+                    // the rightmost object slot instead of appending a duplicate keyed object.
+                    var mergeIndex = -1;
+                    for (var j = target.length - 1; j >= 0; j--) {
+                        if (has.call(target, j) && target[j] && typeof target[j] === 'object') {
+                            mergeIndex = j;
+                            j = -1;
+                        }
+                    }
+                    if (mergeIndex >= 0) {
+                        target[mergeIndex] = merge(target[mergeIndex], item, options);
+                    } else {
+                        target[target.length] = item;
+                    }
                 } else {
                     target[target.length] = item;
                 }

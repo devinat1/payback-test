@@ -367,6 +367,25 @@ test('parse()', function (t) {
         st.end();
     });
 
+    t.test('merges bracket-array nested keys after primitive elements (#241)', function (st) {
+        var dataA = {
+            incidents: [
+                'cold',
+                {
+                    open: [
+                        'damaged',
+                        { lost: ['red', 'green'] }
+                    ]
+                }
+            ]
+        };
+        var query = qs.stringify(dataA, { arrayFormat: 'brackets' });
+        st.deepEqual(qs.parse(query), dataA);
+        st.deepEqual(qs.parse('incidents[]=1&incidents[][x]=2'), { incidents: ['1', { x: '2' }] });
+
+        st.end();
+    });
+
     t.test('parses keys with literal [] inside a bracket group (#493)', function (st) {
         // A bracket pair inside a bracket group should be treated literally as part of the key
         st.deepEqual(
