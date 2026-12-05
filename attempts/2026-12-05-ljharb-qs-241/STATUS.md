@@ -1,3 +1,3 @@
-# in-progress
+# done-pass
 
-Prepared 2026-12-05.
+Fix implemented and full test suite passes.
