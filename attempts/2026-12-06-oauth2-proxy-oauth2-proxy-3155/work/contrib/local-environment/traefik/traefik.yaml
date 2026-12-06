@@ -1,0 +1,9 @@
+api:
+  insecure: true
+log:
+  level: INFO
+providers:
+  file:
+    filename: /etc/traefik/dynamic.yaml
+    # Routes are static for this example; disabling watch avoids host inotify limits.
+    watch: false
