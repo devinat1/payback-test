@@ -347,9 +347,6 @@ func (p *AzureProvider) redeemRefreshToken(ctx context.Context, s *sessions.Sess
 	s.IDToken = jsonResponse.IDToken
 	s.RefreshToken = jsonResponse.RefreshToken
 
-	s.CreatedAtNow()
-	s.SetExpiresOn(time.Unix(jsonResponse.ExpiresOn, 0))
-
 	err = p.extractClaimsIntoSession(ctx, s)
 
 	if err != nil {

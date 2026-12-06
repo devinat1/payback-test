@@ -16,6 +16,9 @@ import (
 // SessionState is used to store information about the currently authenticated user session
 type SessionState struct {
 	CreatedAt *time.Time `msgpack:"ca,omitempty"`
+	// RefreshedAt tracks the last successful token refresh for refresh-period timing.
+	// It does not affect cookie signature lifetime, which is tied to CreatedAt.
+	RefreshedAt *time.Time `msgpack:"ra,omitempty"`
 	ExpiresOn *time.Time `msgpack:"eo,omitempty"`
 
 	AccessToken  string `msgpack:"at,omitempty"`
@@ -79,6 +82,12 @@ func (s *SessionState) CreatedAtNow() {
 	s.CreatedAt = &now
 }
 
+// RefreshedAtNow sets RefreshedAt to now (after a successful token refresh).
+func (s *SessionState) RefreshedAtNow() {
+	now := s.now()
+	s.RefreshedAt = &now
+}
+
 // SetExpiresOn sets an expiration
 func (s *SessionState) SetExpiresOn(exp time.Time) {
 	s.ExpiresOn = &exp
@@ -108,6 +117,35 @@ func (s *SessionState) Age() time.Duration {
 		return s.now().Truncate(time.Second).Sub(*s.CreatedAt)
 	}
 	return 0
+}
+
+// RefreshAge returns how long since the last token refresh, or session age if never refreshed.
+func (s *SessionState) RefreshAge() time.Duration {
+	if s.RefreshedAt != nil && !s.RefreshedAt.IsZero() {
+		return s.now().Truncate(time.Second).Sub(*s.RefreshedAt)
+	}
+	return s.Age()
+}
+
+// CookieRemainingLifetime returns how long until the session cookie should expire.
+// ExpiresOn is set at login to CreatedAt+cookieExpire and should not move on refresh.
+func (s *SessionState) CookieRemainingLifetime(cookieExpire time.Duration) time.Duration {
+	now := s.now()
+	if s.ExpiresOn != nil && !s.ExpiresOn.IsZero() {
+		remaining := s.ExpiresOn.Sub(now)
+		if remaining <= 0 {
+			return 0
+		}
+		return remaining
+	}
+	if s.CreatedAt != nil && !s.CreatedAt.IsZero() && cookieExpire > 0 {
+		remaining := s.CreatedAt.Add(cookieExpire).Sub(now)
+		if remaining <= 0 {
+			return 0
+		}
+		return remaining
+	}
+	return cookieExpire
 }
 
 // String constructs a summary of the session state

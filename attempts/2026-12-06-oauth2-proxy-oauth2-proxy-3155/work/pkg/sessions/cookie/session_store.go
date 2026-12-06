@@ -43,7 +43,8 @@ func (s *SessionStore) Save(rw http.ResponseWriter, req *http.Request, ss *sessi
 	if err != nil {
 		return err
 	}
-	return s.setSessionCookie(rw, req, value, *ss.CreatedAt)
+	remaining := ss.CookieRemainingLifetime(s.Cookie.Expire)
+	return s.setSessionCookie(rw, req, value, *ss.CreatedAt, remaining)
 }
 
 // Load reads sessions.SessionState information from Cookies within the
@@ -116,8 +117,8 @@ func (s *SessionStore) cookieForSession(ss *sessions.SessionState) ([]byte, erro
 }
 
 // setSessionCookie adds the user's session cookie to the response
-func (s *SessionStore) setSessionCookie(rw http.ResponseWriter, req *http.Request, val []byte, created time.Time) error {
-	cookies, err := s.makeSessionCookie(req, val, created)
+func (s *SessionStore) setSessionCookie(rw http.ResponseWriter, req *http.Request, val []byte, created time.Time, maxAge time.Duration) error {
+	cookies, err := s.makeSessionCookie(req, val, created, maxAge)
 	if err != nil {
 		return err
 	}
@@ -129,7 +130,7 @@ func (s *SessionStore) setSessionCookie(rw http.ResponseWriter, req *http.Reques
 
 // makeSessionCookie creates a http.Cookie containing the authenticated user's
 // authentication details
-func (s *SessionStore) makeSessionCookie(req *http.Request, value []byte, now time.Time) ([]*http.Cookie, error) {
+func (s *SessionStore) makeSessionCookie(req *http.Request, value []byte, now time.Time, maxAge time.Duration) ([]*http.Cookie, error) {
 	strValue := string(value)
 	if strValue != "" {
 		var err error
@@ -142,11 +143,14 @@ func (s *SessionStore) makeSessionCookie(req *http.Request, value []byte, now ti
 			return nil, err
 		}
 	}
+	if maxAge <= 0 {
+		maxAge = s.Cookie.Expire
+	}
 	sessionCookieOptions := &pkgcookies.CookieOptions{
 		Name:       s.Cookie.Name,
 		Value:      strValue,
 		Domains:    s.Cookie.Domains,
-		Expiration: s.Cookie.Expire,
+		Expiration: maxAge,
 		SameSite:   s.Cookie.SameSite,
 		Path:       s.Cookie.Path,
 		HTTPOnly:   s.Cookie.HTTPOnly,

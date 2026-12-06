@@ -204,10 +204,11 @@ func (t *ticket) clearSession(clearer clearFunc) error {
 
 // setCookie sets the encoded ticket as a cookie
 func (t *ticket) setCookie(rw http.ResponseWriter, req *http.Request, s *sessions.SessionState) error {
+	remaining := s.CookieRemainingLifetime(t.options.Expire)
 	ticketCookie, err := t.makeCookie(
 		req,
 		t.encodeTicket(),
-		t.options.Expire,
+		remaining,
 		*s.CreatedAt,
 	)
 	if err != nil {

@@ -555,8 +555,5 @@ func (p *GoogleProvider) redeemRefreshToken(ctx context.Context, s *sessions.Ses
 	s.AccessToken = data.AccessToken
 	s.IDToken = data.IDToken
 
-	s.CreatedAtNow()
-	s.ExpiresIn(time.Duration(data.ExpiresIn) * time.Second)
-
 	return nil
 }

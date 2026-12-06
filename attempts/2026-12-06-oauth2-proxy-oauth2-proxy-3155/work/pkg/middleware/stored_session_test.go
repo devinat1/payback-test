@@ -292,7 +292,8 @@ var _ = Describe("Stored Session Suite", func() {
 				existingSession: nil,
 				expectedSession: &sessionsapi.SessionState{
 					RefreshToken: "Refreshed",
-					CreatedAt:    &now,
+					CreatedAt:    &createdPast,
+					RefreshedAt:  &now,
 					ExpiresOn:    &createdFuture,
 					Lock:         &sessionsapi.NoOpLock{},
 				},
@@ -723,6 +724,31 @@ var _ = Describe("Stored Session Suite", func() {
 				expectSaved: true,
 			}),
 		)
+
+		It("preserves CreatedAt and sets RefreshedAt when tokens refresh", func() {
+			created := time.Now().Add(-2 * time.Hour)
+			expires := created.Add(10 * time.Hour)
+			session := &sessionsapi.SessionState{
+				RefreshToken: refresh,
+				CreatedAt:    &created,
+				ExpiresOn:    &expires,
+			}
+			s := &storedSessionLoader{
+				store: &fakeSessionStore{
+					SaveFunc: func(_ http.ResponseWriter, _ *http.Request, _ *sessionsapi.SessionState) error {
+						return nil
+					},
+				},
+				sessionRefresher: func(_ context.Context, _ *sessionsapi.SessionState) (bool, error) {
+					return true, nil
+				},
+			}
+			req := httptest.NewRequest("", "/", nil)
+			req = middlewareapi.AddRequestScope(req, &middlewareapi.RequestScope{})
+			Expect(s.refreshSession(nil, req, session)).To(Succeed())
+			Expect(session.CreatedAt.Equal(created)).To(BeTrue())
+			Expect(session.RefreshedAt).ToNot(BeNil())
+		})
 	})
 
 	Context("validateSession", func() {

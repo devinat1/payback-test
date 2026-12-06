@@ -428,5 +428,5 @@ func TestAzureProviderRefresh(t *testing.T) {
 	assert.Equal(t, "new_some_refresh_token", session.RefreshToken)
 	assert.Equal(t, idTokenString, session.IDToken)
 	assert.Equal(t, email, session.Email)
-	assert.Equal(t, timestamp, session.ExpiresOn.UTC())
+	assert.Equal(t, expires.UTC(), session.ExpiresOn.UTC())
 }

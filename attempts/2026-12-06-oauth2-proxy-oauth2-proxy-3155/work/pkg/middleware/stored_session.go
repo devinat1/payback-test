@@ -242,7 +242,7 @@ func (s *storedSessionLoader) refreshSessionIfNeeded(rw http.ResponseWriter, req
 
 // needsRefresh determines whether we should attempt to refresh a session or not.
 func needsRefresh(refreshPeriod time.Duration, session *sessionsapi.SessionState) bool {
-	return refreshPeriod > time.Duration(0) && session.Age() > refreshPeriod
+	return refreshPeriod > time.Duration(0) && session.RefreshAge() > refreshPeriod
 }
 
 // refreshSession attempts to refresh the session with the provider
@@ -269,9 +269,8 @@ func (s *storedSessionLoader) refreshSession(rw http.ResponseWriter, req *http.R
 		return nil
 	}
 
-	// If we refreshed, update the `CreatedAt` time to reset the refresh timer
-	// (In case underlying provider implementations forget)
-	session.CreatedAtNow()
+	// Reset the refresh timer without changing CreatedAt, which bounds cookie lifetime.
+	session.RefreshedAtNow()
 
 	// Because the session was refreshed, make sure to save it
 	err = s.store.Save(rw, req, session)

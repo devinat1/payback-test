@@ -4,6 +4,7 @@ import (
 	"fmt"
 	mathrand "math/rand"
 	"net/http"
+	"net/http/httptest"
 	"strings"
 	"testing"
 	"time"
@@ -210,4 +211,41 @@ func Test_joinCookies_withUnderlineSuffix(t *testing.T) {
 			assert.Equal(t, cookieName, joinedCookie.Name)
 		})
 	}
+}
+
+func TestSaveUsesRemainingCookieLifetime(t *testing.T) {
+	secret := make([]byte, 16)
+	_, err := mathrand.Read(secret)
+	assert.NoError(t, err)
+
+	store, err := NewCookieSessionStore(
+		&options.SessionOptions{Type: options.CookieSessionStoreType},
+		&options.Cookie{
+			Name:     "_oauth2_proxy",
+			Secret:   string(secret),
+			Expire:   10 * time.Hour,
+			Refresh:  time.Hour,
+			Path:     "/",
+			Secure:   true,
+			HTTPOnly: true,
+		},
+	)
+	assert.NoError(t, err)
+
+	created := time.Now().Add(-8 * time.Hour)
+	expires := created.Add(10 * time.Hour)
+	ss := &sessionsapi.SessionState{
+		CreatedAt: &created,
+		ExpiresOn: &expires,
+		User:      "user",
+		Email:     "user@example.com",
+	}
+
+	req := httptest.NewRequest(http.MethodGet, "http://example.com/", nil)
+	rw := httptest.NewRecorder()
+	assert.NoError(t, store.Save(rw, req, ss))
+
+	cookies := rw.Result().Cookies()
+	assert.NotEmpty(t, cookies)
+	assert.InDelta(t, 2*3600, cookies[0].MaxAge, 5)
 }

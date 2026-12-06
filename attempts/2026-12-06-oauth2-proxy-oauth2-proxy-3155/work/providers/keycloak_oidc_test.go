@@ -7,6 +7,7 @@ import (
 	"net/http/httptest"
 	"net/url"
 	"strings"
+	"time"
 
 	"github.com/coreos/go-oidc/v3/oidc"
 
@@ -205,6 +206,8 @@ var _ = Describe("Keycloak OIDC Provider Tests", func() {
 
 			provider.ProfileURL = url
 
+			created := time.Now().Add(-time.Hour)
+			expires := created.Add(10 * time.Hour)
 			existingSession := &sessions.SessionState{
 				User:         "already",
 				Email:        "a@b.com",
@@ -212,13 +215,15 @@ var _ = Describe("Keycloak OIDC Provider Tests", func() {
 				IDToken:      makeIDToken(),
 				AccessToken:  makeAccessToken(),
 				RefreshToken: refreshToken,
+				CreatedAt:    &created,
+				ExpiresOn:    &expires,
 			}
 
 			refreshed, err := provider.RefreshSession(context.Background(), existingSession)
 			Expect(err).To(BeNil())
 			Expect(refreshed).To(BeTrue())
-			Expect(existingSession.ExpiresOn).ToNot(BeNil())
-			Expect(existingSession.CreatedAt).ToNot(BeNil())
+			Expect(existingSession.ExpiresOn.Equal(expires)).To(BeTrue())
+			Expect(existingSession.CreatedAt.Equal(created)).To(BeTrue())
 			Expect(existingSession.Groups).To(BeEquivalentTo([]string{"role:write", "role:default:read"}))
 		})
 	})

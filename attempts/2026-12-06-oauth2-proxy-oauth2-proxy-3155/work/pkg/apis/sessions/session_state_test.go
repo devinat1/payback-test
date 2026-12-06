@@ -156,6 +156,29 @@ func TestAge(t *testing.T) {
 	assert.Equal(t, time.Hour, ss.Age().Round(time.Minute))
 }
 
+func TestRefreshAge(t *testing.T) {
+	ss := &SessionState{}
+	ss.CreatedAt = ptr.To(time.Now().Add(-2 * time.Hour))
+	assert.Equal(t, 2*time.Hour, ss.RefreshAge().Round(time.Minute))
+
+	ss.RefreshedAt = ptr.To(time.Now().Add(-15 * time.Minute))
+	assert.Equal(t, 15*time.Minute, ss.RefreshAge().Round(time.Minute))
+}
+
+func TestCookieRemainingLifetime(t *testing.T) {
+	fixed := time.Unix(1_700_000_000, 0)
+	ss := &SessionState{Clock: func() time.Time { return fixed }}
+
+	expires := fixed.Add(30 * time.Minute)
+	ss.ExpiresOn = &expires
+	assert.Equal(t, 30*time.Minute, ss.CookieRemainingLifetime(10*time.Hour))
+
+	created := fixed.Add(-8 * time.Hour)
+	ss.ExpiresOn = nil
+	ss.CreatedAt = &created
+	assert.Equal(t, 2*time.Hour, ss.CookieRemainingLifetime(10*time.Hour))
+}
+
 // TestEncodeAndDecodeSessionState encodes & decodes various session states
 // and confirms the operation is 1:1
 func TestEncodeAndDecodeSessionState(t *testing.T) {

@@ -1,3 +1,3 @@
-# in-progress
+# done-pass
 
-Prepared 2026-12-06.
+Session cookie lifetime is preserved across token refresh; targeted tests green.

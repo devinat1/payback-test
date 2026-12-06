@@ -201,8 +201,6 @@ func (p *OIDCProvider) redeemRefreshToken(ctx context.Context, s *sessions.Sessi
 
 	s.AccessToken = newSession.AccessToken
 	s.RefreshToken = newSession.RefreshToken
-	s.CreatedAt = newSession.CreatedAt
-	s.ExpiresOn = newSession.ExpiresOn
 	s.Refreshed = newSession.Refreshed
 
 	return nil
